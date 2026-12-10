@@ -4,7 +4,7 @@ This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a C
 
 ## Unreleased
 
-### Added
+### 3.14.0
 
 * `disable_random_content_redirect`: Disables the `/random/` endpoint introduced in WordPress 7.2 via the `wp_enable_random_content_redirect` filter.
 
