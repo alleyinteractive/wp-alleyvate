@@ -16,6 +16,7 @@ namespace Alley\WP\Alleyvate\Features;
 
 use Mantle\Testkit\Test_Case;
 use Mantle\Testing\Concerns\{Admin_Screen, Refresh_Database};
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for fully disabling comment functionality.
@@ -418,5 +419,47 @@ final class DisableCommentsTest extends Test_Case {
 
 		// Ensure the comments number is reported as 0.
 		$this->assertSame( 0, (int) get_comments_number( $post_id ) );
+	}
+
+	/**
+	 * Test that the comment screens redirect to the dashboard, and others don't.
+	 *
+	 * @param string $screen        Screen to request.
+	 * @param bool   $is_redirected Whether the screen should redirect.
+	 */
+	#[DataProvider( 'data_admin_screens' )]
+	public function test_comment_screens_redirect( string $screen, bool $is_redirected ): void {
+		global $pagenow;
+
+		$original = $pagenow;
+		$pagenow  = $screen; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		$location = null;
+
+		// Stop before the feature exits.
+		add_filter( 'wp_redirect', fn ( $url ) => throw new \RuntimeException( $url ) );
+
+		try {
+			Disable_Comments::action__admin_init();
+		} catch ( \RuntimeException $e ) {
+			$location = $e->getMessage();
+		} finally {
+			$pagenow = $original; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		}
+
+		$this->assertSame( $is_redirected ? admin_url() : null, $location );
+	}
+
+	/**
+	 * Data provider for {@see self::test_comment_screens_redirect()}.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function data_admin_screens(): array {
+		return [
+			'list of comments'    => [ 'edit-comments.php', true ],
+			'single comment'      => [ 'comment.php', true ],
+			'discussion settings' => [ 'options-discussion.php', true ],
+			'list of posts'       => [ 'edit.php', false ],
+		];
 	}
 }

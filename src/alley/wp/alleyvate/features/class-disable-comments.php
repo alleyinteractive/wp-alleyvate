@@ -87,12 +87,12 @@ final class Disable_Comments implements Feature {
 	}
 
 	/**
-	 * Redirects direct requests for the comments list and discussion settings page to the admin dashboard.
+	 * Redirects direct requests for the comments list, single comments and the discussion settings page to the admin dashboard.
 	 */
 	public static function action__admin_init(): void {
 		global $pagenow;
 
-		if ( \in_array( $pagenow, [ 'edit-comments.php', 'options-discussion.php' ], true ) ) {
+		if ( \in_array( $pagenow, [ 'comment.php', 'edit-comments.php', 'options-discussion.php' ], true ) ) {
 			wp_safe_redirect( admin_url() );
 			exit;
 		}

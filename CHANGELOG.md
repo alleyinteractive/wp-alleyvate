@@ -2,6 +2,12 @@
 
 This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+### Fixed
+
+* `disable_comments`: Redirect the edit screen of a single comment (`comment.php`) to the dashboard, like the list of comments.
+
 ## 3.14.0
 
 ### Added
