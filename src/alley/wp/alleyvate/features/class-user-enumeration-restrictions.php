@@ -17,6 +17,7 @@ use WP_Error;
 use WP_HTTP_Response;
 use WP_REST_Request;
 use WP_REST_Response;
+use WP_REST_Users_Controller;
 
 /**
  * Require that a user be logged in before enumerating WordPress users over the REST API.
@@ -43,11 +44,16 @@ final class User_Enumeration_Restrictions implements Feature {
 	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed The updated result.
 	 */
 	public function restrict_rest_user_enumeration( $response, $handler, $request ) {
-		$route = $request->get_route();
+		$route      = $request->get_route();
+		$callback   = $handler['callback'] ?? null;
+		$controller = \is_array( $callback ) ? ( $callback[0] ?? null ) : null;
 
 		if (
-			preg_match( '#^/wp/v\d+/users($|/)#', $route ) // This is a core users route.
-			&& $request->get_method() === 'GET' // This is an enumeration request.
+			(
+				$controller instanceof WP_REST_Users_Controller // This is core's users controller or a plugin's copy of it.
+				|| preg_match( '#^/wp/v\d+/users($|/)#i', $route ) // This is any other core users route. Core matches routes case-insensitively.
+			)
+			&& \in_array( $request->get_method(), [ 'GET', 'HEAD' ], true ) // This is an enumeration request. HEAD reqs expose user counts.
 			&& ! is_user_logged_in() // Authorization check.
 		) {
 			$response = new WP_Error(

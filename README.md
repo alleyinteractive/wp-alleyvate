@@ -177,6 +177,8 @@ This feature requires users to be logged in before accessing data about register
 
 WordPress core ["doesn't consider usernames or user IDs to be private or secure information"][1] and therefore allows users to be listed through some of its APIs.
 
+The restriction applies to the core REST API users endpoint and to plugin endpoints that extend its controller, `WP_REST_Users_Controller`, under any namespace. A site that deliberately exposes users through a plugin's copy of the endpoint will need to authenticate those requests or disable this feature.
+
 Our clients tend to not want information about the registered users on their sites to be discoverable; such lists can even disclose Alley's relationship with a client.
 
 ### `twitter_embeds`

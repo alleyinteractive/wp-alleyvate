@@ -2,6 +2,12 @@
 
 This library adheres to [Semantic Versioning](https://semver.org/) and [Keep a CHANGELOG](https://keepachangelog.com/en/1.0.0/).
 
+## 3.14.1
+
+### Changed
+
+* `user_enumeration_restrictions`: Broadened to cover users routes regardless of letter case, `HEAD` requests, and plugin endpoints that extend `WP_REST_Users_Controller`. Sites that deliberately expose users through a plugin's copy of the core users endpoint will now need requests to that endpoint to be authenticated.
+
 ## 3.14.0
 
 ### Added
